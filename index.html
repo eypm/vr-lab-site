@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VR Mühendislik Laboratuvarı</title>
+<meta name="description" content="Meta Quest 2 için sanal gerçeklik makine mühendisliği laboratuvarı. Videoyu izle, projeye eklenmesini istediğin dersi öner.">
+<meta property="og:title" content="VR Mühendislik Laboratuvarı – Ders Öner">
+<meta property="og:description" content="VR videosunu izle, eğitim projesine eklenmesini istediğin dersi formla gönder.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the portfolio's own voice, a builder showing a working lab and inviting requests.
+   IDEA: an engineering work order: watch the lab, then fill in a request ticket.
+   PICTURE: the VR video in a headset-shaped frame at the top; the form is the second picture.
+   COLOUR and TYPE: portfolio palette (paper, ink, rust accent, blue support), Space Grotesk + Space Mono.
+   LAYOUT: dark video band, lab machines strip, calm one-column request form, footer. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f5f2eb,#12110f);--ink:light-dark(#0f0e0c,#f2efe7);--ink2:light-dark(#3a3830,#cfcabd);--ink3:light-dark(#6e6a5d,#9a9586);
+  --accent:light-dark(#c8401a,#ff6a3d);--accent2:light-dark(#1a5cc8,#6c9cff);--surface:light-dark(#ede9e0,#1c1a17);
+  --card:light-dark(#faf8f3,#191815);--border:light-dark(#d0c9bb,#34312b);--ok:light-dark(#1f7a4a,#5cd394);
+  --band:#0f0e0c;--bandInk:#f5f2eb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 'Space Grotesk',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.mono{font-family:'Space Mono',ui-monospace,monospace}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
+
+nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--band) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid #2a2823;color:var(--bandInk)}
+.nav-in{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding-block:.9rem}
+.logo{font-family:'Space Mono',monospace;font-weight:700;text-decoration:none}
+.logo em{color:#ff6a3d;font-style:normal}
+nav ul{display:flex;gap:1.25rem;list-style:none;flex-wrap:wrap;align-items:center}
+nav ul a{font-family:'Space Mono',monospace;font-size:.8rem;text-decoration:none;color:#b8b3a6}
+nav ul a:hover{color:#ff6a3d}
+nav .cta{background:#c8401a;color:#fff;padding:.5rem .9rem;border-radius:2px}
+nav .cta:hover{background:#e04d22;color:#fff}
+
+.hero{background:var(--band);color:var(--bandInk);padding:clamp(32px,5vw,72px) 0 clamp(40px,6vw,88px)}
+.hero h1{font-size:clamp(2rem,4.6vw,3.25rem);line-height:1.05;letter-spacing:-.03em;text-wrap:balance;max-width:20ch}
+.hero p.lead{color:#b8b3a6;max-width:60ch;margin-top:1rem;font-size:1.05rem}
+.stage{margin-top:2rem;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1.5rem;align-items:stretch}
+.player{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;border:1px solid #2f2c26;background:#1a1916;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.player video{object-fit:contain;background:#000}
+.player iframe,.player video,.player svg{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.ph-note{position:absolute;left:1rem;bottom:1rem;right:1rem;display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;align-items:center;font-size:.8rem;color:#d9d4c7}
+.ph-note span{background:rgba(15,14,12,.8);padding:.35rem .6rem;border-radius:2px;border:1px solid #3a3730}
+.side{background:#191815;border:1px solid #2f2c26;border-radius:6px;padding:1.25rem;display:flex;flex-direction:column;gap:1rem}
+.side h2{font-size:1.05rem;letter-spacing:-.01em}
+.side ul{list-style:none;display:flex;flex-direction:column;gap:.6rem}
+.side li{display:grid;grid-template-columns:auto 1fr;gap:.6rem;font-size:.9rem;color:#cfcabd}
+.side li b{color:#ff6a3d;font-family:'Space Mono',monospace;font-weight:700}
+.side .btn{margin-top:auto}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:.5rem;min-height:44px;padding:.65rem 1.25rem;border-radius:2px;font:700 .85rem 'Space Mono',monospace;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:background .2s,border-color .2s}
+.btn-acc{background:#c8401a;color:#fff}.btn-acc:hover{background:#e04d22}
+.btn-line{background:transparent;color:var(--ink);border-color:var(--border)}.btn-line:hover{border-color:var(--ink)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav a:focus-visible,.chipsel label:focus-within{outline:3px solid var(--accent2);outline-offset:2px}
+
+section{padding:clamp(40px,6vw,88px) 0;border-bottom:1px solid var(--border)}
+.h2{font-size:clamp(1.6rem,3.2vw,2.25rem);letter-spacing:-.03em;line-height:1.1;text-wrap:balance;margin-bottom:.75rem}
+.sub{color:var(--ink3);max-width:62ch;margin-bottom:2rem}
+.machines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.mc{background:var(--card);padding:1.5rem;display:flex;flex-direction:column;gap:.5rem}
+.mc svg{width:56px;height:56px;color:var(--accent)}
+.mc h3{font-size:1.05rem}
+.mc p{font-size:.92rem;color:var(--ink2)}
+.mc .meta{margin-top:auto;padding-top:.75rem;border-top:1px solid var(--border);font:.78rem 'Space Mono',monospace;color:var(--ink3)}
+.mc.next{background:var(--surface)}
+.mc.next h3{color:var(--accent)}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;margin-top:2.5rem}
+.step h3{font-size:1rem;margin-bottom:.3rem}.step p{font-size:.92rem;color:var(--ink2)}
+.step .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 .85rem 'Space Mono',monospace;margin-bottom:.75rem}
+
+.formgrid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:3rem;align-items:start}
+form{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:clamp(1.25rem,3vw,2rem);display:flex;flex-direction:column;gap:1.25rem}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+label.f{display:flex;flex-direction:column;gap:.4rem;font-weight:600;font-size:.92rem}
+label.f small{font-weight:400;color:var(--ink3);font-size:.82rem}
+.req{color:var(--accent);white-space:nowrap}
+input,select,textarea{font:16px 'Space Grotesk',system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:.7rem .8rem;min-height:44px;width:100%}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+input:user-invalid,select:user-invalid,textarea:user-invalid{border-color:var(--accent)}
+fieldset{border:0;display:flex;flex-direction:column;gap:.5rem}
+legend{font-weight:600;font-size:.92rem;margin-bottom:.5rem}
+.chipsel{display:flex;flex-wrap:wrap;gap:.5rem}
+.chipsel label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:.5rem .9rem;border:1px solid var(--border);border-radius:2px;cursor:pointer;font-size:.9rem;background:var(--bg)}
+.chipsel input{position:absolute;opacity:0;width:1px;height:1px}
+.chipsel label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.check{display:flex;gap:.6rem;align-items:flex-start;font-size:.88rem;color:var(--ink2)}
+.check input{width:20px;height:20px;min-height:0;margin-top:.15rem;flex:none;accent-color:var(--accent)}
+.hp{position:absolute;left:-9999px}
+.counter{font:.75rem 'Space Mono',monospace;color:var(--ink3);text-align:right}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
+.status{font-size:.92rem;padding:.8rem 1rem;border-radius:3px;display:none}
+.status.show{display:block}
+.status.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);border:1px solid var(--ok)}
+.status.err{background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid var(--accent)}
+aside.tips{display:flex;flex-direction:column;gap:1rem;font-size:.92rem;color:var(--ink2)}
+aside.tips h3{font-size:1rem;color:var(--ink)}
+aside.tips .ex{background:var(--surface);border-left:3px solid var(--accent2);padding:.9rem 1rem;border-radius:0 3px 3px 0}
+footer{padding:2rem 0;color:var(--ink3);font-size:.85rem}
+footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+
+@media(max-width:860px){.stage,.formgrid{grid-template-columns:1fr}.machines,.steps{grid-template-columns:1fr}}
+@media(max-width:560px){.row2{grid-template-columns:1fr}nav ul li.hide-s{display:none}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="logo" href="#top">VR<em>.</em>Lab</a>
+    <ul>
+      <li class="hide-s"><a href="#video">Video</a></li>
+      <li class="hide-s"><a href="#dersler">Dersler</a></li>
+      <li><a href="https://eypm.github.io/eyub-portfolio/eyub_mirac_gokhan_pf.html" id="pfLink">Portfolyo</a></li>
+      <li><a class="cta" href="#oner">Ders öner</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap" id="video">
+    <h1>Sanal gerçeklikte makine mühendisliği laboratuvarı</h1>
+    <p class="lead">Meta Quest 2 ile laboratuvarda dolaş, makineleri parça parça sök, tak, çalıştır ve öğrendiklerini quiz ile test et. Videoyu izle, bir sonraki dersi birlikte seçelim.</p>
+
+    <div class="stage">
+      <div class="player" id="player">
+        <svg viewBox="0 0 800 450" role="img" aria-label="Video yakında: VR laboratuvarı önizleme görseli">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26231e"/><stop offset="1" stop-color="#121110"/></linearGradient>
+            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a372f"/><stop offset="1" stop-color="#1c1a16"/></linearGradient>
+            <radialGradient id="g3" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#c8401a" stop-opacity=".35"/><stop offset="1" stop-color="#c8401a" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="800" height="450" fill="url(#g1)"/>
+          <rect width="800" height="450" fill="url(#g3)"/>
+          <g stroke="#2f2c26" stroke-width="1">
+            <path d="M0 330 L800 330"/><path d="M400 330 L-200 450M400 330 L1000 450M400 330 L120 450M400 330 L680 450M400 330 L400 450"/>
+          </g>
+          <!-- milling machine -->
+          <g transform="translate(110 150)">
+            <rect x="20" y="170" width="120" height="14" fill="#0b0a09" opacity=".5"/>
+            <rect x="40" y="20" width="40" height="150" fill="url(#g2)"/><rect x="40" y="20" width="3" height="150" fill="#5a564b"/>
+            <rect x="20" y="0" width="110" height="34" fill="#c8401a"/><rect x="20" y="0" width="110" height="4" fill="#ff7b52"/>
+            <rect x="95" y="34" width="10" height="40" fill="#8a8578"/>
+            <rect x="60" y="110" width="110" height="14" fill="#4a463d"/><rect x="60" y="110" width="110" height="3" fill="#77725f"/>
+          </g>
+          <!-- gear motor -->
+          <g transform="translate(330 220)">
+            <rect x="0" y="80" width="150" height="30" fill="#2a2823"/><rect x="0" y="80" width="150" height="3" fill="#4d493f"/>
+            <circle cx="50" cy="45" r="36" fill="none" stroke="#1a5cc8" stroke-width="10" stroke-dasharray="9 6"/>
+            <circle cx="50" cy="45" r="16" fill="#1a5cc8"/>
+            <circle cx="105" cy="60" r="16" fill="none" stroke="#6c9cff" stroke-width="8" stroke-dasharray="6 5"/>
+          </g>
+          <!-- press -->
+          <g transform="translate(560 120)">
+            <rect x="0" y="0" width="22" height="210" fill="url(#g2)"/><rect x="118" y="0" width="22" height="210" fill="url(#g2)"/>
+            <rect x="0" y="0" width="140" height="30" fill="#3a372f"/><rect x="0" y="0" width="140" height="3" fill="#5a564b"/>
+            <rect x="50" y="30" width="40" height="70" fill="#c8401a"/><rect x="40" y="100" width="60" height="14" fill="#8a8578"/>
+            <rect x="30" y="160" width="80" height="20" fill="#4a463d"/>
+          </g>
+          <!-- play -->
+          <g transform="translate(400 190)">
+            <circle r="46" fill="rgba(15,14,12,.75)" stroke="#f5f2eb" stroke-opacity=".5"/>
+            <path d="M-12 -20 L22 0 L-12 20 Z" fill="#f5f2eb"/>
+          </g>
+        </svg>
+        <div class="ph-note"><span class="mono pulse">● Video yakında</span><span>360° / VR video buraya gelecek</span></div>
+      </div>
+
+      <div class="side">
+        <h2>Videoda neler var?</h2>
+        <ul>
+          <li><b>3</b>Makine: dişli elektrik motoru, dik freze, H tipi hidrolik pres</li>
+          <li><b>41</b>Adı ve görevi açıklanan parça</li>
+          <li><b>Quiz</b>Parçalar üzerine kısa sınav</li>
+        </ul>
+        <p style="font-size:.88rem;color:#9a9586">Videoyu izledikten sonra eklenmesini istediğin makineyi ya da konuyu bize yaz.</p>
+        <a class="btn btn-acc" href="#oner">Ders önerisi gönder</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="dersler">
+  <div class="wrap">
+    <h2 class="h2">Laboratuvarda şu an olan dersler</h2>
+    <p class="sub">Her makine prosedürel olarak Unity içinde üretiliyor. Öğrenci parçaları tek tek söküyor, doğru yerine taktığında parça yerine oturuyor.</p>
+    <div class="machines">
+      <article class="mc">
+        <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="20" cy="30" r="13" stroke-dasharray="5 3"/><circle cx="41" cy="36" r="7" stroke-dasharray="3 2"/><circle cx="20" cy="30" r="4" fill="currentColor"/></svg>
+        <h3>Dişli elektrik motoru</h3>
+        <p>12 dişli pinyon 36 dişli çarkı döndürür ve 3:1 hız düşürme sağlar.</p>
+        <div class="meta">12 parça · tezgah üstü</div>
+      </article>
+      <article class="mc">
+        <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="8" y="6" width="34" height="10"/><path d="M18 16v32M30 16v14"/><rect x="20" y="38" width="30" height="6"/></svg>
+        <h3>Dik freze tezgahı</h3>
+        <p>İş mili ve kesici döner, tabla iş parçasını kesiciye doğru besler.</p>
+        <div class="meta">15 parça</div>
+      </article>
+      <article class="mc">
+        <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M8 50V6h40v44"/><path d="M8 14h40"/><rect x="22" y="14" width="12" height="16"/><path d="M16 40h24"/></svg>
+        <h3>H tipi hidrolik pres</h3>
+        <p>Koç aşağı iner, zımba saci alt kalıbın içine bastırır.</p>
+        <div class="meta">14 parça</div>
+      </article>
+    </div>
+
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Videoyu izle</h3><p>Laboratuvarı ve kontrolleri gör, hangi konunun eksik olduğunu düşün.</p></div>
+      <div class="step"><div class="n">2</div><h3>Formu doldur</h3><p>Ders konusunu, seviyeyi ve neden önemli olduğunu kısaca yaz.</p></div>
+      <div class="step"><div class="n">3</div><h3>Birlikte geliştirelim</h3><p>Talepler değerlendirilir, seçilen ders laboratuvara yeni bir makine ya da modül olarak eklenir.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="oner">
+  <div class="wrap formgrid">
+    <div>
+      <h2 class="h2">Hangi dersi görmek istersin?</h2>
+      <p class="sub">Eğitim projesine eklenmesini istediğin dersi anlat. Gönderdiğin bilgiler yalnızca bu talebi değerlendirmek için kullanılır.</p>
+
+      <form id="reqForm" action="https://formspree.io/f/FORM_ID_BURAYA" method="POST" novalidate>
+        <input type="hidden" name="_subject" value="Yeni VR ders talebi">
+        <label class="hp" aria-hidden="true">Bu alanı boş bırak <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label>
+
+        <div class="row2">
+          <label class="f" for="ad">Ad soyad <span class="req" aria-hidden="true">*</span>
+            <input id="ad" name="ad_soyad" required autocomplete="name" placeholder="Ör. Ayşe Yılmaz">
+          </label>
+          <label class="f" for="email">E-posta <span class="req" aria-hidden="true">*</span>
+            <input id="email" name="email" type="email" required autocomplete="email" placeholder="ornek@mail.com">
+          </label>
+        </div>
+
+        <fieldset>
+          <legend>Sen kimsin?</legend>
+          <div class="chipsel" id="rolGroup">
+            <label><input type="radio" name="rol" value="Öğrenci" checked>Öğrenci</label>
+            <label><input type="radio" name="rol" value="Öğretmen / Eğitmen">Öğretmen / Eğitmen</label>
+            <label><input type="radio" name="rol" value="Okul / Kurum">Okul / Kurum</label>
+            <label><input type="radio" name="rol" value="Diğer">Diğer</label>
+          </div>
+        </fieldset>
+
+        <div class="row2">
+          <label class="f" for="alan">Ders alanı <span class="req" aria-hidden="true">*</span>
+            <select id="alan" name="ders_alani" required>
+              <option value="">Seç</option>
+              <option>Makine mühendisliği</option>
+              <option>Elektrik / elektronik</option>
+              <option>Fizik</option>
+              <option>Kimya</option>
+              <option>Biyoloji / anatomi</option>
+              <option>Otomotiv</option>
+              <option>İş güvenliği</option>
+              <option>Diğer</option>
+            </select>
+          </label>
+          <label class="f" for="seviye">Seviye
+            <select id="seviye" name="seviye">
+              <option>Lise</option>
+              <option>Meslek lisesi</option>
+              <option selected>Üniversite</option>
+              <option>Profesyonel eğitim</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="f" for="konu">Ders / konu başlığı <span class="req" aria-hidden="true">*</span>
+          <input id="konu" name="ders_konusu" required maxlength="120" placeholder="Ör. Dört zamanlı benzinli motor">
+        </label>
+
+        <label class="f" for="aciklama">Açıklama <span class="req" aria-hidden="true">*</span>
+          <small>Derste neler olmalı? Hangi parçaları görmek, neyi denemek istersin?</small>
+          <textarea id="aciklama" name="aciklama" required minlength="20" maxlength="1500" placeholder="Ör. Pistonun, krank milinin ve supapların hareketini yavaşlatılmış olarak görmek, parçaları söküp takmak istiyorum."></textarea>
+          <div class="counter" id="cnt">0 / 1500</div>
+        </label>
+
+        <label class="check"><input type="checkbox" name="haber_ver" value="Evet" checked> Ders eklendiğinde bana e-posta ile haber ver.</label>
+        <label class="check"><input type="checkbox" id="kvkk" name="onay" value="Evet" required> <span>Bilgilerimin bu talebi değerlendirmek için kullanılmasını kabul ediyorum. <span class="req" aria-hidden="true">*</span></span></label>
+
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <div class="actions">
+          <button class="btn btn-acc" type="submit" id="sendBtn">Talebi gönder</button>
+          <button class="btn btn-line" type="reset">Temizle</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="tips">
+      <h3>İyi bir talep nasıl olur?</h3>
+      <p>Konuyu net yaz, hangi seviyede kullanılacağını belirt ve VR'da neyi deneyimlemek istediğini anlat.</p>
+      <div class="ex"><b>Örnek:</b> "Üniversite 2. sınıf. Dört zamanlı motorda emme, sıkıştırma, iş ve egzoz zamanlarını yavaş çekimde görmek, supap zamanlamasını değiştirip etkisini izlemek."</div>
+      <p>Taslağın tarayıcında otomatik saklanır, sayfayı kapatsan bile kaybolmaz.</p>
+    </aside>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> Eyüb Miraç Gökhan · VR Eğitim Projesi</span>
+    <a href="#top">Başa dön ↑</a>
+  </div>
+</footer>
+
+<script>
+{
+  /* ====== AYARLAR ======
+     YOUTUBE_ID: YouTube video kimliği (youtube.com/watch?v=BURASI). 360° videolar da çalışır.
+     VIDEO_FILE: YouTube yerine kendi mp4 dosyanı kullanmak istersen (ör. "video/vr-lab.mp4").
+     FORM_ENDPOINT: Formspree adresin (ör. "https://formspree.io/f/abcdwxyz"). */
+  const YOUTUBE_ID = "";
+  const VIDEO_FILE = "video/vr-lab.mp4";
+  const FORM_ENDPOINT = "https://formspree.io/f/FORM_ID_BURAYA";
+
+  const demo = FORM_ENDPOINT.includes("FORM_ID_BURAYA");
+  const $ = s => document.querySelector(s);
+  $("#yr").textContent = new Date().getFullYear();
+
+  const player = $("#player");
+  if (YOUTUBE_ID) {
+    player.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(YOUTUBE_ID) +
+      '?rel=0" title="VR laboratuvar videosu" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; xr-spatial-tracking" allowfullscreen loading="lazy"></iframe>';
+  } else if (VIDEO_FILE) {
+    const v = document.createElement("video");
+    v.src = VIDEO_FILE; v.poster = "video/poster.jpg"; v.controls = true; v.playsInline = true; v.preload = "metadata"; v.setAttribute("aria-label", "VR laboratuvar videosu");
+    player.replaceChildren(v);
+  }
+
+  const form = $("#reqForm"), status = $("#status"), btn = $("#sendBtn"), ta = $("#aciklama"), cnt = $("#cnt");
+  form.action = FORM_ENDPOINT;
+  const KEY = "vrlab-talep-taslak";
+  const fields = ["ad","email","alan","seviye","konu","aciklama"];
+  const updCnt = () => cnt.textContent = ta.value.length + " / 1500";
+
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || "{}");
+    fields.forEach(id => { if (d[id]) $("#" + id).value = d[id]; });
+    if (d.rol) { const r = form.querySelector('input[name="rol"][value="' + CSS.escape(d.rol) + '"]'); if (r) r.checked = true; }
+  } catch (e) {}
+  updCnt();
+
+  const save = () => {
+    try {
+      const d = {}; fields.forEach(id => d[id] = $("#" + id).value);
+      d.rol = (form.querySelector('input[name="rol"]:checked') || {}).value;
+      localStorage.setItem(KEY, JSON.stringify(d));
+    } catch (e) {}
+  };
+  form.addEventListener("input", () => { updCnt(); save(); });
+  form.addEventListener("reset", () => { setTimeout(() => { updCnt(); status.className = "status"; try { localStorage.removeItem(KEY); } catch (e) {} }); });
+
+  const show = (cls, msg) => { status.className = "status show " + cls; status.textContent = msg; };
+
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    if (!form.checkValidity()) {
+      const bad = form.querySelector(":invalid");
+      show("err", "Lütfen yıldızlı alanları doldur" + (bad && bad.id === "aciklama" ? " (açıklama en az 20 karakter olmalı)." : "."));
+      if (bad) bad.focus();
+      return;
+    }
+    btn.disabled = true; btn.textContent = "Gönderiliyor…";
+    try {
+      if (demo) {
+        await new Promise(r => setTimeout(r, 700));
+        show("ok", "Önizleme modu: form doğrulandı ama hiçbir yere gönderilmedi. Gerçek gönderim için FORM_ENDPOINT ayarını gir.");
+      } else {
+        const res = await fetch(FORM_ENDPOINT, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        form.reset();
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        setTimeout(() => show("ok", "Teşekkürler! Talebin alındı. Ders eklendiğinde haber vereceğiz."));
+      }
+    } catch (e) {
+      show("err", "Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.");
+    } finally {
+      btn.disabled = false; btn.textContent = "Talebi gönder";
+    }
+  });
+}
+</script>
+</body>
+</html>
